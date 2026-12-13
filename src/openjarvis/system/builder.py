@@ -215,6 +215,14 @@ class SystemBuilder:
             capability_policy=sec.capability_policy,
             rate_limiter=sec.rate_limiter,
         )
+        if config.skills.enabled:
+            try:
+                from openjarvis.tools.skill_find import SkillFindTool
+
+                if not any(tool.spec.name == "skill_find" for tool in tool_list):
+                    tool_list.append(SkillFindTool())
+            except ImportError as exc:
+                logger.warning("Skill discovery tool unavailable: %s", exc)
         tool_executor = (
             ToolExecutor(
                 tool_list,
@@ -242,6 +250,18 @@ class SystemBuilder:
                 workspace_skills = Path("./skills")
                 if workspace_skills.exists():
                     skill_paths.insert(0, workspace_skills)
+
+                # Keep core agent instructions available in both source checkouts
+                # and installed wheels; workspace/user skills retain precedence.
+                bundled_agent_skills = (
+                    Path(__file__).resolve().parents[1]
+                    / "skills"
+                    / "data"
+                    / "agent_skills"
+                )
+                if bundled_agent_skills.exists():
+                    skill_paths.append(bundled_agent_skills)
+
                 skill_manager.discover(paths=skill_paths)
                 if tool_executor:
                     skill_manager.set_tool_executor(tool_executor)

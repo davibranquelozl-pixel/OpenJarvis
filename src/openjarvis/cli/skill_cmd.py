@@ -45,6 +45,14 @@ def _get_skill_paths() -> List[Path]:
         paths.append(workspace)
     user_dir = get_config_dir() / "skills"
     paths.append(user_dir)
+    bundled_agent_skills = (
+        Path(__file__).resolve().parents[1]
+        / "skills"
+        / "data"
+        / "agent_skills"
+    )
+    if bundled_agent_skills.exists():
+        paths.append(bundled_agent_skills)
     return paths
 
 

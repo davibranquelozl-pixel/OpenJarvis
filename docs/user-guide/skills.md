@@ -46,6 +46,10 @@ the `skill:cli` identity, and sensitive tools ask for confirmation. Instruction-
 skills have no executable pipeline and exit with an explanation instead of
 reporting success. A failed step also produces a nonzero exit status.
 
+## Discovering community skills
+
+Search the public skills.sh directory with `jarvis skill find "browser automation"`. This read-only command shows install counts and best-effort GitHub star counts; it never installs a skill. Review a candidate and its source before using the separate install command. See the [Find Skills guide](find-skills.md) for the full workflow.
+
 ## Skill Definition Format
 
 A skill is a directory containing a `skill.toml`, a `SKILL.md`, or both.
@@ -418,7 +422,8 @@ When the same skill name exists in multiple locations, closest scope wins:
 | `jarvis skill sources` | List configured skill sources |
 | `jarvis skill update` | Pull latest from configured sources |
 | `jarvis skill remove <name>` | Remove an installed skill |
-| `jarvis skill search <query>` | Search the skill index |
+| `jarvis skill search <query>` | Search configured local source caches |
+| `jarvis skill find <query>` | Search the public skills.sh directory (read-only) |
 | `jarvis skill discover [--dry-run]` | Mine traces for recurring tool patterns |
 | `jarvis skill show-overlay <name>` | Inspect optimization output for a skill |
 | `jarvis optimize skills [--policy dspy\|gepa]` | Optimize skill descriptions + few-shot examples |
