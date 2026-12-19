@@ -35,7 +35,7 @@ export function ExecutivePage() {
   const refresh = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const [p, t, s] = await Promise.all([
+      const [p, t, s, d] = await Promise.all([
         apiFetch('/v1/executive/projects'), apiFetch('/v1/executive/tasks'), apiFetch('/v1/executive/summary'), apiFetch('/v1/executive/decisions'),
       ]);
       if (!p.ok || !t.ok || !s.ok || !d.ok) throw new Error('Executive API unavailable. Check that the server is updated and running.');
