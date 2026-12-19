@@ -7,6 +7,7 @@ type Project = {
   success_metric: string; next_action: string; risk: string;
   blockers: string[]; backlog: string[]; created_at: string; updated_at: string;
 };
+type Decision = { id: string; project_id: string | null; title: string; rationale: string; status: string; created_at: string; updated_at: string };
 type Task = {
   id: string; project_id: string | null; project_name?: string; title: string;
   description: string; status: string; due_date: string;
@@ -19,6 +20,10 @@ const muted = { color: 'var(--color-text-secondary)' };
 export function ExecutivePage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [decisions, setDecisions] = useState<Decision[]>([]);
+  const [decisionTitle, setDecisionTitle] = useState('');
+  const [decisionProject, setDecisionProject] = useState('');
+  const [decisionRationale, setDecisionRationale] = useState('');
   const [summary, setSummary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,11 +36,11 @@ export function ExecutivePage() {
     setLoading(true); setError('');
     try {
       const [p, t, s] = await Promise.all([
-        apiFetch('/v1/executive/projects'), apiFetch('/v1/executive/tasks'), apiFetch('/v1/executive/summary'),
+        apiFetch('/v1/executive/projects'), apiFetch('/v1/executive/tasks'), apiFetch('/v1/executive/summary'), apiFetch('/v1/executive/decisions'),
       ]);
-      if (!p.ok || !t.ok || !s.ok) throw new Error('Executive API unavailable. Check that the server is updated and running.');
-      const [pd, td, sd] = await Promise.all([p.json(), t.json(), s.json()]);
-      setProjects(pd.projects || []); setTasks(td.tasks || []); setSummary(sd);
+      if (!p.ok || !t.ok || !s.ok || !d.ok) throw new Error('Executive API unavailable. Check that the server is updated and running.');
+      const [pd, td, sd, dd] = await Promise.all([p.json(), t.json(), s.json(), d.json()]);
+      setProjects(pd.projects || []); setTasks(td.tasks || []); setSummary(sd); setDecisions(dd.decisions || []);
     } catch (e: any) { setError(e?.message || 'Could not load executive data.'); }
     finally { setLoading(false); }
   }, []);
@@ -62,6 +67,19 @@ export function ExecutivePage() {
       setTaskTitle(''); await refresh();
     } catch (e: any) { setError(e?.message || 'Task creation failed'); }
     finally { setBusy(false); }
+  };
+
+  const updateProjectStatus = async (project: Project, status: string) => {
+    try { const res = await apiFetch('/v1/executive/projects/' + encodeURIComponent(project.id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
+      if (!res.ok) throw new Error('Project update failed'); await refresh();
+    } catch (e: any) { setError(e?.message || 'Project update failed'); }
+  };
+
+  const addDecision = async () => {
+    if (!decisionTitle.trim()) return; setBusy(true);
+    try { const res = await apiFetch('/v1/executive/decisions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: decisionTitle.trim(), project_id: decisionProject || null, rationale: decisionRationale.trim(), status: 'proposed' }) });
+      if (!res.ok) throw new Error('Decision creation failed'); setDecisionTitle(''); setDecisionRationale(''); await refresh();
+    } catch (e: any) { setError(e?.message || 'Decision creation failed'); } finally { setBusy(false); }
   };
 
   const completeTask = async (task: Task) => {
@@ -102,7 +120,7 @@ export function ExecutivePage() {
             </form>
             {projects.length===0 && <p className="text-sm" style={muted}>{loading?'Loading projects…':'No projects yet. Add your first project.'}</p>}
             <div className="space-y-2">{projects.map(p=><article key={p.id} className="rounded-lg p-3" style={{border:'1px solid var(--color-border)'}}>
-              <div className="flex items-start justify-between gap-2"><h3 className="font-medium text-sm" style={text}>{p.name}</h3><span className="text-xs" style={{color:statusColor(p.status)}}>{p.status}</span></div>
+              <div className="flex items-start justify-between gap-2"><h3 className="font-medium text-sm" style={text}>{p.name}</h3><select aria-label={p.name + ' status'} value={p.status} onChange={e=>void updateProjectStatus(p,e.target.value)} className="text-xs rounded-md px-2 py-1" style={{...panel,color:statusColor(p.status)}}>{['idea','planned','active','blocked','shipped','paused'].map(s=><option key={s} value={s}>{s}</option>)}</select></div>
               {p.purpose && <p className="text-xs mt-1" style={muted}>{p.purpose}</p>}
               {p.next_action && <p className="text-xs mt-2"><strong style={text}>Next:</strong> <span style={muted}>{p.next_action}</span></p>}
               {p.blockers?.length>0 && <p className="text-xs mt-1" style={{color:'#e57373'}}>Blocked: {p.blockers.join(', ')}</p>}
@@ -125,6 +143,19 @@ export function ExecutivePage() {
             </article>)}</div>
           </section>
         </div>
+
+
+        <section className="rounded-xl p-4 space-y-3" style={panel}>
+          <h2 className="font-semibold flex items-center gap-2" style={text}><CircleAlert size={16}/> Decision log</h2>
+          <form className="grid md:grid-cols-2 gap-2" onSubmit={e=>{e.preventDefault();void addDecision();}}>
+            <input value={decisionTitle} onChange={e=>setDecisionTitle(e.target.value)} placeholder="Decision or question" className="rounded-lg px-3 py-2 text-sm outline-none" style={panel}/>
+            <select value={decisionProject} onChange={e=>setDecisionProject(e.target.value)} className="rounded-lg px-3 py-2 text-sm" style={panel}><option value="">No project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+            <input value={decisionRationale} onChange={e=>setDecisionRationale(e.target.value)} placeholder="Rationale / context (optional)" className="rounded-lg px-3 py-2 text-sm outline-none md:col-span-1" style={panel}/>
+            <button disabled={busy||!decisionTitle.trim()} className="rounded-lg px-3 py-2 text-sm disabled:opacity-50" style={{background:'var(--color-accent)',color:'white'}}>Add decision</button>
+          </form>
+          {decisions.length===0 && <p className="text-sm" style={muted}>{loading?'Loading decisions…':'No decisions recorded yet.'}</p>}
+          <div className="space-y-2">{decisions.map(d=><article key={d.id} className="rounded-lg p-3" style={{border:'1px solid var(--color-border)'}}><div className="flex justify-between gap-2"><p className="text-sm font-medium" style={text}>{d.title}</p><span className="text-xs" style={muted}>{d.status}</span></div>{d.rationale && <p className="text-xs mt-1" style={muted}>{d.rationale}</p>}<p className="text-xs mt-1" style={muted}>{projects.find(p=>p.id===d.project_id)?.name || 'Unassigned'}</p></article>)}</div>
+        </section>
 
         <div className="text-xs flex items-start gap-2" style={muted}><CircleAlert size={14} className="mt-0.5 shrink-0"/> This is a local project/task tracker. It does not yet run agents, notifications, automatic briefings or cross-project AI workflows.</div>
       </div>
