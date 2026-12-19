@@ -6,7 +6,8 @@ The executive tracker is now integrated into the OpenJarvis FastAPI server and R
 - Open the **Executive Center** item in the left navigation, or go to `/executive`.
 - View project status, task counts, overdue tasks, and pending decisions.
 - Daily Review panel highlights overdue and due-today work, blockers, and a suggested focus list sorted from open tasks.
-- Add projects and tasks; associate tasks with projects; mark tasks complete.
+- Add projects and tasks; associate tasks with projects; set task due dates; mark tasks complete.
+- Update project status and decision status (`proposed`, `accepted`, `rejected`, `revisit`) directly in the UI.
 - The page uses the existing `apiFetch` client so local API URL and Bearer-key settings are respected.
 
 ## API
@@ -20,6 +21,7 @@ The executive tracker is now integrated into the OpenJarvis FastAPI server and R
 - `PATCH /v1/executive/tasks/{task_id}`
 - `GET /v1/executive/decisions`
 - `POST /v1/executive/decisions`
+- `PATCH /v1/executive/decisions/{decision_id}`
 
 ## Storage
 SQLite database at OpenJarvis' configured data directory as `executive.sqlite3`. For tests or embedding apps, set `app.state.executive_db_path` to override the location. The tables are created lazily and use foreign keys, status constraints, date validation, unique case-insensitive project names, and parameterized SQL for user-supplied values.
@@ -41,4 +43,4 @@ pytest tests/server/test_executive_routes.py -q
 ```
 
 ## Honest scope
-The executive center tracks projects/tasks and decisions; it is not yet an autonomous agent runner. Scheduled reviews, notifications, AI recommendations, external calendar/WhatsApp, auth-specific roles, data sync, and a richer decision update/delete UI are later work. Existing OpenJarvis server authentication middleware applies to API requests when configured.
+The executive center tracks projects/tasks and decisions; it is not yet an autonomous agent runner. Scheduled reviews, notifications, AI recommendations, external calendar/WhatsApp, auth-specific roles, data sync, and delete/archival controls are later work. Existing OpenJarvis server authentication middleware applies to API requests when configured.
