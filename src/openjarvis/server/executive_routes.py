@@ -166,6 +166,13 @@ class DecisionCreate(BaseModel):
     status: DecisionStatus = "proposed"
 
 
+class DecisionUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    project_id: str | None = None
+    rationale: str | None = Field(default=None, max_length=3000)
+    status: DecisionStatus | None = None
+
+
 @router.get("/summary")
 def executive_summary(request: Request):
     today = date.today().isoformat()
@@ -405,6 +412,8 @@ def list_decisions(request: Request):
 
 @router.post("/decisions", status_code=201)
 def create_decision(payload: DecisionCreate, request: Request):
+    if not payload.title.strip():
+        raise HTTPException(status_code=422, detail="Decision title cannot be blank")
     now, decision_id = _now(), "decision_" + uuid.uuid4().hex[:16]
     try:
         with _connection(request) as conn:
@@ -415,6 +424,36 @@ def create_decision(payload: DecisionCreate, request: Request):
                 (decision_id, payload.project_id, payload.title.strip(), payload.rationale,
                  payload.status, now, now),
             )
+            row = conn.execute("SELECT * FROM executive_decisions WHERE id=?", (decision_id,)).fetchone()
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(status_code=404, detail="Project not found") from exc
+    return {"decision": dict(row)}
+
+
+@router.patch("/decisions/{decision_id}")
+def update_decision(decision_id: str, payload: DecisionUpdate, request: Request):
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=400, detail="No decision fields supplied")
+    changes = {key: value for key, value in changes.items() if value is not None}
+    if "title" in changes:
+        changes["title"] = changes["title"].strip()
+        if not changes["title"]:
+            raise HTTPException(status_code=422, detail="Decision title cannot be blank")
+    if "project_id" in changes and changes["project_id"] == "":
+        changes["project_id"] = None
+    if not changes:
+        raise HTTPException(status_code=400, detail="No valid decision fields supplied")
+    changes["updated_at"] = _now()
+    assignments = ", ".join(f"{key}=?" for key in changes)
+    try:
+        with _connection(request) as conn:
+            cur = conn.execute(
+                f"UPDATE executive_decisions SET {assignments} WHERE id=?",
+                (*changes.values(), decision_id),
+            )
+            if cur.rowcount == 0:
+                raise HTTPException(status_code=404, detail="Decision not found")
             row = conn.execute("SELECT * FROM executive_decisions WHERE id=?", (decision_id,)).fetchone()
     except sqlite3.IntegrityError as exc:
         raise HTTPException(status_code=404, detail="Project not found") from exc
