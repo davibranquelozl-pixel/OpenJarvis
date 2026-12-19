@@ -1,0 +1,37 @@
+# MEMORY — Projetos, decisões e continuidade
+
+> Copie para ~/.openjarvis/MEMORY.md e mantenha este arquivo local.
+> Registre fatos úteis e duradouros; não transforme hipótese em fato.
+
+## Objetivos atuais
+- [Objetivo] — [resultado mensurável] — [prazo] — [estado]
+
+## Projetos ativos
+### [Nome do projeto]
+- Resultado desejado:
+- Estado atual: não iniciado / em andamento / bloqueado / concluído e verificado
+- Última evidência verificada:
+- Última atualização:
+- Próximo entregável:
+- Próxima ação concreta:
+- Bloqueios e dependências:
+- Métrica de sucesso:
+
+## Decisões tomadas
+| Data | Decisão | Motivo | Condição para revisar |
+|---|---|---|---|
+| [AAAA-MM-DD] | [decisão] | [motivo] | [critério] |
+
+## Aprendizados
+- [Aprendizado confirmado e sua evidência]
+
+## Preferências estáveis
+- [Preferência que afeta recomendações futuras]
+- No início de cada mensagem/briefing, buscar pelo menos uma melhoria concreta e útil.
+- Apresentar ideias e modificações relevantes; após autorização, executá-las até verificar a conclusão.
+
+## Regras de manutenção
+- Registrar uma conclusão somente depois de verificar a evidência.
+- Marcar planos como planos; nunca como progresso executado.
+- Arquivar projetos encerrados para manter a memória atual e enxuta.
+- Não armazenar credenciais, tokens ou dados pessoais sensíveis.
