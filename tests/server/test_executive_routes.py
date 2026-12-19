@@ -90,6 +90,20 @@ def test_project_update_and_decision_log(tmp_path):
     assert client.get("/v1/executive/summary").json()["pending_decisions"] == 1
 
 
+def test_decision_update_status_rationale_and_blank_title_validation(tmp_path):
+    client = make_client(tmp_path)
+    assert client.post("/v1/executive/decisions", json={"title": "   "}).status_code == 422
+    decision = client.post("/v1/executive/decisions", json={"title": "Choose MVP"}).json()["decision"]
+    response = client.patch(f"/v1/executive/decisions/{decision['id']}", json={
+        "status": "accepted", "rationale": "Ship the reliable core first",
+    })
+    assert response.status_code == 200
+    assert response.json()["decision"]["status"] == "accepted"
+    assert response.json()["decision"]["rationale"] == "Ship the reliable core first"
+    assert client.patch(f"/v1/executive/decisions/{decision['id']}", json={"title": "  "}).status_code == 422
+    assert client.patch("/v1/executive/decisions/not-found", json={"status": "revisit"}).status_code == 404
+
+
 def test_daily_review_surfaces_overdue_due_today_blockers_and_focus(tmp_path):
     client = make_client(tmp_path)
     project = client.post("/v1/executive/projects", json={
