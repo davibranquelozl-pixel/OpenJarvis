@@ -22,6 +22,16 @@ The executive tracker is now integrated into the OpenJarvis FastAPI server and R
 ## Storage
 SQLite database at OpenJarvis' configured data directory as `executive.sqlite3`. For tests or embedding apps, set `app.state.executive_db_path` to override the location. The tables are created lazily and use foreign keys, status constraints, date validation, unique case-insensitive project names, and parameterized SQL for user-supplied values.
 
+## Seed the known portfolio
+
+With the server running, seed the four projects recorded in the repo's portfolio file. Existing project names are skipped (case-insensitive); no project data is overwritten.
+
+```bash
+python tools/seed_executive_projects.py
+```
+
+Set `JARVIS_API_URL` to use another server and `OPENJARVIS_API_KEY` when API authentication is enabled. The script uses Python standard library only.
+
 ## Test
 Run the focused suite:
 ```bash
