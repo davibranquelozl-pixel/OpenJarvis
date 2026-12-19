@@ -1,0 +1,32 @@
+# Jarvis Executive Center
+
+The executive tracker is now integrated into the OpenJarvis FastAPI server and React frontend on the feature branch.
+
+## Frontend
+- Open the **Executive Center** item in the left navigation, or go to `/executive`.
+- View project status, task counts, overdue tasks, and pending decisions.
+- Add projects and tasks; associate tasks with projects; mark tasks complete.
+- The page uses the existing `apiFetch` client so local API URL and Bearer-key settings are respected.
+
+## API
+- `GET /v1/executive/summary`
+- `GET /v1/executive/projects`
+- `POST /v1/executive/projects`
+- `PATCH /v1/executive/projects/{project_id}`
+- `GET /v1/executive/tasks` (optional `status` and `project_id` filters)
+- `POST /v1/executive/tasks`
+- `PATCH /v1/executive/tasks/{task_id}`
+- `GET /v1/executive/decisions`
+- `POST /v1/executive/decisions`
+
+## Storage
+SQLite database at OpenJarvis' configured data directory as `executive.sqlite3`. For tests or embedding apps, set `app.state.executive_db_path` to override the location. The tables are created lazily and use foreign keys, status constraints, date validation, unique case-insensitive project names, and parameterized SQL for user-supplied values.
+
+## Test
+Run the focused suite:
+```bash
+pytest tests/server/test_executive_routes.py -q
+```
+
+## Honest scope
+The executive center tracks projects/tasks and decisions; it is not yet an autonomous agent runner. Scheduled reviews, notifications, AI recommendations, external calendar/WhatsApp, auth-specific roles, data sync, and a richer decision update/delete UI are later work. Existing OpenJarvis server authentication middleware applies to API requests when configured.
