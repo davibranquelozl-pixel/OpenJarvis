@@ -78,3 +78,24 @@ def test_project_update_and_decision_log(tmp_path):
     assert listed.status_code == 200
     assert listed.json()["decisions"][0]["title"] == "Use local-first storage"
     assert client.get("/v1/executive/summary").json()["pending_decisions"] == 1
+
+
+def test_daily_review_surfaces_overdue_due_today_blockers_and_focus(tmp_path):
+    client = make_client(tmp_path)
+    project = client.post("/v1/executive/projects", json={
+        "name": "Jarvis", "status": "blocked", "next_action": "Resolve API issue",
+        "blockers": ["API auth"],
+    }).json()["project"]
+    client.post("/v1/executive/tasks", json={
+        "title": "Late task", "project_id": project["id"], "due_date": "2000-01-01",
+    })
+    client.post("/v1/executive/tasks", json={
+        "title": "Focus task", "project_id": project["id"],
+    })
+    review = client.get("/v1/executive/review")
+    assert review.status_code == 200
+    data = review.json()
+    assert data["overdue"][0]["title"] == "Late task"
+    assert data["blocked_projects"][0]["blockers"] == ["API auth"]
+    assert data["suggested_focus"][0]["title"] == "Late task"
+    assert data["principle"].startswith("Pick one high-impact")
