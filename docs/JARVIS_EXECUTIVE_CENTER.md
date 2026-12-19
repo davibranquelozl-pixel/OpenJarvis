@@ -11,6 +11,7 @@ The executive tracker is now integrated into the OpenJarvis FastAPI server and R
 - The page uses the existing `apiFetch` client so local API URL and Bearer-key settings are respected.
 
 ## API
+- `GET /v1/executive/export` — portable JSON snapshot of all projects, tasks, and decisions (schema version + export timestamp); read-only, suitable for backup.
 - `GET /v1/executive/summary`
 - `GET /v1/executive/review` — deterministic daily review: overdue and due-today tasks, blocked projects, active project next actions, pending decisions, and top open tasks. This endpoint surfaces existing data; it does not use an LLM or autonomously choose a plan.
 - `GET /v1/executive/projects`
