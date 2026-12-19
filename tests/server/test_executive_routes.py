@@ -1,0 +1,60 @@
+"""Tests for the Jarvis executive project/task API."""
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from openjarvis.server.executive_routes import router
+
+
+def make_client(tmp_path):
+    app = FastAPI()
+    app.state.executive_db_path = tmp_path / "executive.sqlite3"
+    app.include_router(router)
+    return TestClient(app)
+
+
+def test_project_task_crud_and_summary(tmp_path):
+    client = make_client(tmp_path)
+    project_resp = client.post("/v1/executive/projects", json={
+        "name": "Jarvis", "purpose": "Executive assistant", "status": "active",
+        "next_action": "Build dashboard", "blockers": ["Frontend integration"],
+    })
+    assert project_resp.status_code == 201
+    project = project_resp.json()["project"]
+    assert project["name"] == "Jarvis"
+    assert project["blockers"] == ["Frontend integration"]
+
+    task_resp = client.post("/v1/executive/tasks", json={
+        "title": "Wire executive UI", "project_id": project["id"], "due_date": "2099-01-01",
+    })
+    assert task_resp.status_code == 201
+    task = task_resp.json()["task"]
+    assert task["project_name"] == "Jarvis"
+
+    summary = client.get("/v1/executive/summary").json()
+    assert summary["total_projects"] == 1
+    assert summary["open_tasks"] == 1
+    assert summary["overdue_tasks"] == 0
+
+    updated = client.patch(f"/v1/executive/tasks/{task['id']}", json={"status": "done"})
+    assert updated.status_code == 200
+    assert updated.json()["task"]["completed_at"]
+
+    summary = client.get("/v1/executive/summary").json()
+    assert summary["open_tasks"] == 0
+
+
+def test_duplicate_project_conflict_and_bad_due_date(tmp_path):
+    client = make_client(tmp_path)
+    assert client.post("/v1/executive/projects", json={"name": "Mahoraga"}).status_code == 201
+    assert client.post("/v1/executive/projects", json={"name": "mahoraga"}).status_code == 409
+    assert client.post("/v1/executive/tasks", json={"title": "bad date", "due_date": "tomorrow"}).status_code == 422
+
+
+def test_task_filter_and_missing_project(tmp_path):
+    client = make_client(tmp_path)
+    assert client.post("/v1/executive/tasks", json={"title": "orphan", "project_id": "invalid"}).status_code == 404
+    client.post("/v1/executive/tasks", json={"title": "first"})
+    client.post("/v1/executive/tasks", json={"title": "second"})
+    response = client.get("/v1/executive/tasks?status=open")
+    assert response.status_code == 200
+    assert len(response.json()["tasks"]) == 2
