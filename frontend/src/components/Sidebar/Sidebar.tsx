@@ -18,6 +18,7 @@ import {
   ScrollText,
   Database,
   BriefcaseBusiness,
+  Sparkles,
 } from 'lucide-react';
 import { ConversationList } from './ConversationList';
 import { useAppStore } from '../../lib/store';
@@ -55,6 +56,7 @@ export function Sidebar() {
 
   const navItems = [
     { path: '/', icon: MessageSquare, label: 'Chat' },
+    { path: '/jarvis', icon: Sparkles, label: 'Jarvis Home' },
     { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
     { path: '/executive', icon: BriefcaseBusiness, label: 'Executive Center' },
     { path: '/data-sources', icon: Database, label: 'Data Sources' },
