@@ -1,0 +1,17 @@
+# Example only. Copy to a private local config; never commit real credentials.
+[whatsapp_mcp]
+enabled = false
+transport = "stdio"
+command = "uvx"
+args = ["whatsapp-mcp"]
+mode = "read_only"
+allow_send = false
+timeout_seconds = 30
+max_results = 50
+
+[security]
+# Start with local-only access. Do not expose the MCP endpoint to public internet.
+network_scope = "localhost"
+require_confirmation_for_send = true
+require_confirmation_for_group_send = true
+log_message_bodies = false
