@@ -1295,6 +1295,8 @@ def include_all_routes(app) -> None:
     )
 
     app.include_router(approval_router)
+    from openjarvis.server.executive_routes import router as executive_router  # noqa: PLC0415
+    app.include_router(executive_router)
     app.include_router(agents_router)
     app.include_router(memory_router)
     app.include_router(traces_router)

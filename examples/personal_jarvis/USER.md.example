@@ -1,0 +1,33 @@
+# USER — Contexto local do usuário
+
+> Copie para ~/.openjarvis/USER.md e preencha localmente.
+> Não envie este arquivo preenchido para repositórios públicos.
+
+## Preferências básicas
+- Idioma principal: Português brasileiro
+- Forma de tratamento: [preencher]
+- Localidade para clima e horários: [cidade, estado, país]
+- Fuso horário: [ex.: America/Sao_Paulo]
+
+## Rotina
+- Horário habitual de acordar: [preencher]
+- Compromissos fixos: [preencher]
+- Janela de estudo/trabalho: [preencher]
+- Horário habitual de descanso: [preencher]
+
+## Preferências de resposta
+- Tom: direto, claro, crítico e respeitoso
+- Nível de detalhe: [preencher]
+- Formato de briefing: data e horário juntos na primeira linha
+- O que evitar: elogios vazios, dados sem fonte, repetição e perguntas desnecessárias
+
+## Contexto de trabalho
+- Objetivos prioritários: [preencher]
+- Projetos ativos: [nomes e resultados desejados]
+- Ferramentas e dispositivos: [preencher]
+- Restrições de custo, hospedagem ou tecnologia: [preencher]
+
+## Regras adicionais
+- Nunca inventar preferências ou fatos ausentes.
+- Atualizar este arquivo quando rotina, ferramentas ou prioridades mudarem.
+- Não incluir senhas, tokens, documentos de identidade, endereços residenciais completos ou outros segredos.

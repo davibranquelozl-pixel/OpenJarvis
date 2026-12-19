@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-19",
+  "source_note": "Statuses describe committed implementation and available project context; deployment, CI, and live app behavior must be verified separately.",
+  "projects": [
+    {
+      "id": "jarvis",
+      "name": "Jarvis / OpenJarvis",
+      "purpose": "Personal executive assistant for project tracking, decisions, briefings, and tool orchestration.",
+      "status": "active",
+      "success_metric": "Project and task state persists; dashboard accurately displays priorities, blockers, and next actions.",
+      "verified_state": "Executive tracker API and React Executive Center committed to feature branch: SQLite persistence, project/task CRUD, task completion and due-date entry, summary counts, blank-name validation, decision list/create/update API and UI status controls, Daily Review, registered FastAPI router, tests, quickstart, and idempotent portfolio seeding script. Route registration verified by GitHub file read; tests/build/CI and live behavior still unverified.",
+      "next_action": "Run focused server tests and frontend TypeScript build in a checkout; resolve PR mergeability/conflicts and review CI; deploy only after successful validation.",
+      "blockers": [],
+      "risk": "Adding a disconnected feature or overbuilding before understanding the existing architecture.",
+      "backlog": [
+        "Run and fix focused executive API tests and complete repository CI",
+        "Build frontend and verify Executive Center route",
+        "Seed portfolio on a running personal Jarvis instance",
+        "Add richer project/task edit UX and safe archival; decision rationale editing",
+        "Daily/weekly review workflows and reminders",
+        "AI-assisted priority recommendations with user approval",
+        "Calendar and Android integrations with permissions"
+      ]
+    },
+    {
+      "id": "bat-academy",
+      "name": "Bat Academy",
+      "purpose": "Validate an affiliate marketing funnel and develop a repeatable, measured sales process.",
+      "status": "planned",
+      "success_metric": "Track creative tests, qualified clicks, checkout activity, and confirmed sales; establish a repeatable conversion path.",
+      "verified_state": "User shared historical affiliate commission of R$27.70 and one older sale; current funnel performance is unverified.",
+      "next_action": "Define a small first experiment with one audience, a few creative angles, a landing page, and clear tracking.",
+      "blockers": [],
+      "risk": "Scaling spend or effort before validating conversion.",
+      "backlog": [
+        "Landing page",
+        "Short-form creative testing",
+        "AI-first support with human escalation",
+        "Analytics and attribution"
+      ]
+    },
+    {
+      "id": "opengym-ai",
+      "name": "OpenGym AI",
+      "purpose": "Build a usable workout-tracking app with reliable history and evidence-informed AI assistance.",
+      "status": "planned",
+      "success_metric": "User can record workouts, review progress, and retrieve persistent training history in an installable app.",
+      "verified_state": "Scope and desired features were discussed; implementation and test status are not verified here.",
+      "next_action": "Define the MVP user flows and inspect existing source code before adding features.",
+      "blockers": [],
+      "risk": "Expanding AI, auth, sync, and platform scope before a reliable core exists.",
+      "backlog": [
+        "Workout logging",
+        "Exercise and history database",
+        "Progress charts",
+        "AI provider abstraction",
+        "Authentication",
+        "Synchronization",
+        "Installable web/mobile experience"
+      ]
+    },
+    {
+      "id": "mahoraga",
+      "name": "Projeto Mahoraga",
+      "purpose": "Sustainable physical, intellectual, emotional, social, and financial development.",
+      "status": "active",
+      "success_metric": "Consistent healthy routines and measurable progress without sacrificing sleep, school, recovery, or well-being.",
+      "verified_state": "Long-term goals and some routines are known; current metrics need periodic confirmation.",
+      "next_action": "Choose a small weekly scorecard with controllable habits and one progress metric per focus area.",
+      "blockers": [],
+      "risk": "Over-optimization, too many simultaneous goals, or unsafe extremes.",
+      "backlog": [
+        "Training and recovery tracking",
+        "Study habits",
+        "Marketing and psychology learning",
+        "Financial learning and project milestones",
+        "Weekly reflection"
+      ]
+    }
+  ]
+}
