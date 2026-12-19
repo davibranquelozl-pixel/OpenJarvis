@@ -123,3 +123,20 @@ def test_daily_review_surfaces_overdue_due_today_blockers_and_focus(tmp_path):
     assert data["blocked_projects"][0]["blockers"] == ["API auth"]
     assert data["suggested_focus"][0]["title"] == "Late task"
     assert data["principle"].startswith("Pick one high-impact")
+
+
+
+def test_export_returns_portable_snapshot_with_all_record_types(tmp_path):
+    client = make_client(tmp_path)
+    project = client.post("/v1/executive/projects", json={"name": "Jarvis"}).json()["project"]
+    client.post("/v1/executive/tasks", json={"title": "Review PR", "project_id": project["id"]})
+    client.post("/v1/executive/decisions", json={"title": "Keep local-first", "project_id": project["id"]})
+
+    response = client.get("/v1/executive/export")
+    assert response.status_code == 200
+    snapshot = response.json()
+    assert snapshot["schema_version"] == 1
+    assert snapshot["exported_at"]
+    assert snapshot["projects"][0]["name"] == "Jarvis"
+    assert snapshot["tasks"][0]["title"] == "Review PR"
+    assert snapshot["decisions"][0]["title"] == "Keep local-first"
