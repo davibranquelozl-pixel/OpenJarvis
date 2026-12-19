@@ -173,6 +173,28 @@ class DecisionUpdate(BaseModel):
     status: DecisionStatus | None = None
 
 
+@router.get("/export")
+def export_executive_data(request: Request):
+    """Export a portable JSON snapshot of all executive records."""
+    with _connection(request) as conn:
+        projects = conn.execute(
+            "SELECT * FROM executive_projects ORDER BY name COLLATE NOCASE"
+        ).fetchall()
+        tasks = conn.execute(
+            "SELECT * FROM executive_tasks ORDER BY created_at, id"
+        ).fetchall()
+        decisions = conn.execute(
+            "SELECT * FROM executive_decisions ORDER BY created_at, id"
+        ).fetchall()
+    return {
+        "schema_version": 1,
+        "exported_at": _now(),
+        "projects": [_project(row) for row in projects],
+        "tasks": [dict(row) for row in tasks],
+        "decisions": [dict(row) for row in decisions],
+    }
+
+
 @router.get("/summary")
 def executive_summary(request: Request):
     today = date.today().isoformat()
