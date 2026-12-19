@@ -53,7 +53,7 @@ def test_duplicate_project_conflict_and_bad_due_date(tmp_path):
 def test_reject_whitespace_only_project_and_task_names(tmp_path):
     client = make_client(tmp_path)
     assert client.post("/v1/executive/projects", json={"name": "   "}).status_code == 422
-    assert client.post("/v1/executive/tasks", json={"title": "\\t "}).status_code == 422
+    assert client.post("/v1/executive/tasks", json={"title": "\t "}).status_code == 422
     project = client.post("/v1/executive/projects", json={"name": "Valid"}).json()["project"]
     assert client.patch(f"/v1/executive/projects/{project['id']}", json={"name": "  "}).status_code == 422
     task = client.post("/v1/executive/tasks", json={"title": "Valid task"}).json()["task"]
