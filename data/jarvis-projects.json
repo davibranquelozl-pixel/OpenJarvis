@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "updated_at": "2026-12-19",
-  "source_note": "Project status reflects files committed to the feature branch; local execution and tests have not been run in this session.",
+  "source_note": "Statuses describe committed implementation and available project context; deployment, CI, and live app behavior must be verified separately.",
   "projects": [
     {
       "id": "jarvis",
@@ -9,17 +9,18 @@
       "purpose": "Personal executive assistant for project tracking, decisions, briefings, and tool orchestration.",
       "status": "active",
       "success_metric": "Project and task state persists; dashboard accurately displays priorities, blockers, and next actions.",
-      "verified_state": "Executive foundation docs, local JSON-backed Python CLI tracker, quickstart, and unit tests are committed on the feature branch. Tests are authored but not executed in this environment; no runtime integration or deployment.",
-      "next_action": "Run the documented unittest suite in a local checkout, fix any failures, then integrate the tracker with the OpenJarvis runtime after reviewing its architecture.",
+      "verified_state": "Integrated executive tracker API and React Executive Center UI committed to feature branch: SQLite persistence, project/task CRUD, task completion, summary counts, due-date validation, decision list/create API, navigation route, tests, quickstart, and idempotent portfolio seeding script. CI/local execution is still not confirmed.",
+      "next_action": "Run focused server tests and frontend TypeScript build in a checkout; then review CI results and deploy only after successful validation.",
       "blockers": [],
       "risk": "Adding a disconnected feature or overbuilding before understanding the existing architecture.",
       "backlog": [
-        "Run and verify unit tests locally",
-        "Persistent project/task storage",
-        "Responsive executive dashboard",
-        "Daily and weekly review flows",
-        "AI provider abstraction with privacy/cost controls",
-        "Android, voice, and calendar integrations"
+        "Run and fix focused executive API tests and complete repository CI",
+        "Build frontend and verify Executive Center route",
+        "Seed portfolio on a running personal Jarvis instance",
+        "Add project/task edit and delete UX; decision update/review UX",
+        "Daily/weekly review workflows and reminders",
+        "AI-assisted priority recommendations with user approval",
+        "Calendar and Android integrations with permissions"
       ]
     },
     {
