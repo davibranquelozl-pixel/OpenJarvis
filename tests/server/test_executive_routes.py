@@ -58,3 +58,23 @@ def test_task_filter_and_missing_project(tmp_path):
     response = client.get("/v1/executive/tasks?status=open")
     assert response.status_code == 200
     assert len(response.json()["tasks"]) == 2
+
+
+def test_project_update_and_decision_log(tmp_path):
+    client = make_client(tmp_path)
+    project = client.post("/v1/executive/projects", json={"name": "OpenGym"}).json()["project"]
+    patched = client.patch(f"/v1/executive/projects/{project['id']}", json={
+        "status": "active", "next_action": "Add workout log",
+    })
+    assert patched.status_code == 200
+    assert patched.json()["project"]["status"] == "active"
+
+    decision = client.post("/v1/executive/decisions", json={
+        "title": "Use local-first storage", "project_id": project["id"],
+        "rationale": "Privacy and offline support", "status": "proposed",
+    })
+    assert decision.status_code == 201
+    listed = client.get("/v1/executive/decisions")
+    assert listed.status_code == 200
+    assert listed.json()["decisions"][0]["title"] == "Use local-first storage"
+    assert client.get("/v1/executive/summary").json()["pending_decisions"] == 1
