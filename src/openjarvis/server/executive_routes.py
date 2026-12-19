@@ -208,6 +208,54 @@ def executive_summary(request: Request):
     }
 
 
+
+@router.get("/review")
+def daily_review(request: Request):
+    """Return a compact, deterministic daily review from persisted executive data."""
+    today = date.today().isoformat()
+    with _connection(request) as conn:
+        overdue = conn.execute(
+            """SELECT t.id,t.title,t.due_date,p.name AS project_name
+               FROM executive_tasks t LEFT JOIN executive_projects p ON p.id=t.project_id
+               WHERE t.status IN ('open','in_progress') AND t.due_date<>'' AND t.due_date<?
+               ORDER BY t.due_date,t.created_at LIMIT 20""", (today,)
+        ).fetchall()
+        due_today = conn.execute(
+            """SELECT t.id,t.title,t.due_date,p.name AS project_name
+               FROM executive_tasks t LEFT JOIN executive_projects p ON p.id=t.project_id
+               WHERE t.status IN ('open','in_progress') AND t.due_date=?
+               ORDER BY t.created_at LIMIT 20""", (today,)
+        ).fetchall()
+        blocked = conn.execute(
+            "SELECT id,name,next_action,risk,blockers_json FROM executive_projects WHERE status='blocked' ORDER BY updated_at DESC LIMIT 10"
+        ).fetchall()
+        active = conn.execute(
+            "SELECT id,name,next_action,success_metric FROM executive_projects WHERE status='active' AND next_action<>'' ORDER BY updated_at DESC LIMIT 10"
+        ).fetchall()
+        proposed = conn.execute(
+            "SELECT id,title,rationale FROM executive_decisions WHERE status='proposed' ORDER BY updated_at DESC LIMIT 10"
+        ).fetchall()
+        open_tasks = conn.execute(
+            """SELECT t.id,t.title,t.due_date,p.name AS project_name
+               FROM executive_tasks t LEFT JOIN executive_projects p ON p.id=t.project_id
+               WHERE t.status IN ('open','in_progress')
+               ORDER BY CASE WHEN t.due_date='' THEN 1 ELSE 0 END,t.due_date,t.created_at LIMIT 10"""
+        ).fetchall()
+    return {
+        "date": today,
+        "overdue": [dict(row) for row in overdue],
+        "due_today": [dict(row) for row in due_today],
+        "blocked_projects": [
+            {**dict(row), "blockers": _json_list(row["blockers_json"])}
+            for row in blocked
+        ],
+        "active_project_next_actions": [dict(row) for row in active],
+        "pending_decisions": [dict(row) for row in proposed],
+        "suggested_focus": [dict(row) for row in open_tasks[:3]],
+        "principle": "Pick one high-impact next action; do not treat this review as an autonomous plan.",
+    }
+
+
 @router.get("/projects")
 def list_projects(request: Request):
     with _connection(request) as conn:
