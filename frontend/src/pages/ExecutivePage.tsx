@@ -31,6 +31,7 @@ export function ExecutivePage() {
   const [projectName, setProjectName] = useState('');
   const [taskTitle, setTaskTitle] = useState('');
   const [taskProject, setTaskProject] = useState('');
+  const [taskDueDate, setTaskDueDate] = useState('');
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -63,9 +64,9 @@ export function ExecutivePage() {
     if (!taskTitle.trim()) return;
     setBusy(true);
     try {
-      const res = await apiFetch('/v1/executive/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: taskTitle.trim(), project_id: taskProject || null }) });
+      const res = await apiFetch('/v1/executive/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: taskTitle.trim(), project_id: taskProject || null, due_date: taskDueDate }) });
       if (!res.ok) throw new Error((await res.text()) || 'Task creation failed');
-      setTaskTitle(''); await refresh();
+      setTaskTitle(''); setTaskDueDate(''); await refresh();
     } catch (e: any) { setError(e?.message || 'Task creation failed'); }
     finally { setBusy(false); }
   };
@@ -81,6 +82,16 @@ export function ExecutivePage() {
     try { const res = await apiFetch('/v1/executive/decisions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: decisionTitle.trim(), project_id: decisionProject || null, rationale: decisionRationale.trim(), status: 'proposed' }) });
       if (!res.ok) throw new Error('Decision creation failed'); setDecisionTitle(''); setDecisionRationale(''); await refresh();
     } catch (e: any) { setError(e?.message || 'Decision creation failed'); } finally { setBusy(false); }
+  };
+
+  const updateDecisionStatus = async (decision: Decision, status: string) => {
+    try {
+      const res = await apiFetch('/v1/executive/decisions/' + encodeURIComponent(decision.id), {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error('Decision update failed');
+      await refresh();
+    } catch (e: any) { setError(e?.message || 'Decision update failed'); }
   };
 
   const completeTask = async (task: Task) => {
@@ -144,8 +155,9 @@ export function ExecutivePage() {
             <h2 className="font-semibold flex items-center gap-2" style={text}><ListTodo size={16}/> Tasks</h2>
             <form className="space-y-2" onSubmit={e=>{e.preventDefault();void addTask();}}>
               <input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="Next action to track" className="w-full rounded-lg px-3 py-2 text-sm outline-none" style={panel}/>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <select value={taskProject} onChange={e=>setTaskProject(e.target.value)} className="min-w-0 flex-1 rounded-lg px-3 py-2 text-sm" style={panel}><option value="">No project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+                <input type="date" aria-label="Task due date" value={taskDueDate} onChange={e=>setTaskDueDate(e.target.value)} className="rounded-lg px-3 py-2 text-sm" style={panel}/>
                 <button disabled={busy||!taskTitle.trim()} className="rounded-lg px-3 py-2 text-sm disabled:opacity-50" style={{background:'var(--color-accent)',color:'white'}}><Plus size={16}/></button>
               </div>
             </form>
@@ -167,7 +179,7 @@ export function ExecutivePage() {
             <button disabled={busy||!decisionTitle.trim()} className="rounded-lg px-3 py-2 text-sm disabled:opacity-50" style={{background:'var(--color-accent)',color:'white'}}>Add decision</button>
           </form>
           {decisions.length===0 && <p className="text-sm" style={muted}>{loading?'Loading decisions…':'No decisions recorded yet.'}</p>}
-          <div className="space-y-2">{decisions.map(d=><article key={d.id} className="rounded-lg p-3" style={{border:'1px solid var(--color-border)'}}><div className="flex justify-between gap-2"><p className="text-sm font-medium" style={text}>{d.title}</p><span className="text-xs" style={muted}>{d.status}</span></div>{d.rationale && <p className="text-xs mt-1" style={muted}>{d.rationale}</p>}<p className="text-xs mt-1" style={muted}>{projects.find(p=>p.id===d.project_id)?.name || 'Unassigned'}</p></article>)}</div>
+          <div className="space-y-2">{decisions.map(d=><article key={d.id} className="rounded-lg p-3" style={{border:'1px solid var(--color-border)'}}><div className="flex justify-between gap-2"><p className="text-sm font-medium" style={text}>{d.title}</p><select aria-label={d.title + ' decision status'} value={d.status} onChange={e=>void updateDecisionStatus(d,e.target.value)} className="text-xs rounded-md px-2 py-1" style={{...panel,color:statusColor(d.status)}}>{['proposed','accepted','rejected','revisit'].map(s=><option key={s} value={s}>{s}</option>)}</select></div>{d.rationale && <p className="text-xs mt-1" style={muted}>{d.rationale}</p>}<p className="text-xs mt-1" style={muted}>{projects.find(p=>p.id===d.project_id)?.name || 'Unassigned'}</p></article>)}</div>
         </section>
 
         <div className="text-xs flex items-start gap-2" style={muted}><CircleAlert size={14} className="mt-0.5 shrink-0"/> This is a local project/task tracker. It does not yet run agents, notifications, automatic briefings or cross-project AI workflows.</div>
