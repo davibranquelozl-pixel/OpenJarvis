@@ -267,6 +267,8 @@ def list_projects(request: Request):
 
 @router.post("/projects", status_code=201)
 def create_project(payload: ProjectCreate, request: Request):
+    if not payload.name.strip():
+        raise HTTPException(status_code=422, detail="Project name cannot be blank")
     now, project_id = _now(), uuid.uuid4().hex
     try:
         with _connection(request) as conn:
@@ -298,6 +300,8 @@ def update_project(project_id: str, payload: ProjectUpdate, request: Request):
         raise HTTPException(status_code=400, detail="No valid project fields supplied")
     if "name" in changes:
         changes["name"] = changes["name"].strip()
+        if not changes["name"]:
+            raise HTTPException(status_code=422, detail="Project name cannot be blank")
     changes["updated_at"] = _now()
     assignments = ", ".join(f"{key}=?" for key in changes)
     try:
@@ -333,6 +337,8 @@ def list_tasks(request: Request, status: TaskStatus | None = None, project_id: s
 
 @router.post("/tasks", status_code=201)
 def create_task(payload: TaskCreate, request: Request):
+    if not payload.title.strip():
+        raise HTTPException(status_code=422, detail="Task title cannot be blank")
     due = _validate_date(payload.due_date)
     now, task_id = _now(), "task_" + uuid.uuid4().hex[:16]
     try:
@@ -359,6 +365,10 @@ def update_task(task_id: str, payload: TaskUpdate, request: Request):
     if not changes:
         raise HTTPException(status_code=400, detail="No task fields supplied")
     changes = {key: value for key, value in changes.items() if value is not None}
+    if "title" in changes:
+        changes["title"] = changes["title"].strip()
+        if not changes["title"]:
+            raise HTTPException(status_code=422, detail="Task title cannot be blank")
     if "due_date" in changes:
         changes["due_date"] = _validate_date(changes["due_date"])
     if "project_id" in changes and changes["project_id"] == "":
