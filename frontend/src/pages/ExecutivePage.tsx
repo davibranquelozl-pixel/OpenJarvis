@@ -25,6 +25,7 @@ export function ExecutivePage() {
   const [decisionProject, setDecisionProject] = useState('');
   const [decisionRationale, setDecisionRationale] = useState('');
   const [summary, setSummary] = useState<any>(null);
+  const [review, setReview] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [projectName, setProjectName] = useState('');
@@ -35,12 +36,12 @@ export function ExecutivePage() {
   const refresh = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const [p, t, s, d] = await Promise.all([
-        apiFetch('/v1/executive/projects'), apiFetch('/v1/executive/tasks'), apiFetch('/v1/executive/summary'), apiFetch('/v1/executive/decisions'),
+      const [p, t, s, d, rv] = await Promise.all([
+        apiFetch('/v1/executive/projects'), apiFetch('/v1/executive/tasks'), apiFetch('/v1/executive/summary'), apiFetch('/v1/executive/decisions'), apiFetch('/v1/executive/review'),
       ]);
-      if (!p.ok || !t.ok || !s.ok || !d.ok) throw new Error('Executive API unavailable. Check that the server is updated and running.');
-      const [pd, td, sd, dd] = await Promise.all([p.json(), t.json(), s.json(), d.json()]);
-      setProjects(pd.projects || []); setTasks(td.tasks || []); setSummary(sd); setDecisions(dd.decisions || []);
+      if (!p.ok || !t.ok || !s.ok || !d.ok || !rv.ok) throw new Error('Executive API unavailable. Check that the server is updated and running.');
+      const [pd, td, sd, dd, rd] = await Promise.all([p.json(), t.json(), s.json(), d.json(), rv.json()]);
+      setProjects(pd.projects || []); setTasks(td.tasks || []); setSummary(sd); setDecisions(dd.decisions || []); setReview(rd);
     } catch (e: any) { setError(e?.message || 'Could not load executive data.'); }
     finally { setLoading(false); }
   }, []);
@@ -104,6 +105,18 @@ export function ExecutivePage() {
         </header>
 
         {error && <div className="rounded-xl p-3 text-sm" role="alert" style={{ background: 'rgba(220,70,70,.1)', color: '#e57373', border: '1px solid rgba(220,70,70,.25)' }}>{error}</div>}
+
+
+        <section className="rounded-xl p-4 space-y-3" style={panel}>
+          <h2 className="font-semibold flex items-center gap-2" style={text}><CircleAlert size={16}/> Daily review · {review?.date || 'today'}</h2>
+          <p className="text-sm" style={muted}>A data-based review, not an AI-generated or autonomous plan.</p>
+          <div className="grid md:grid-cols-3 gap-3">
+            <div><h3 className="text-xs font-semibold mb-2" style={{color:'#e57373'}}>Overdue ({review?.overdue?.length || 0})</h3>{(review?.overdue || []).map((t:any)=><p key={t.id} className="text-sm mb-1" style={text}>{t.title}<span className="text-xs block" style={muted}>{t.project_name || 'Unassigned'} · {t.due_date}</span></p>)}{!review?.overdue?.length && <p className="text-xs" style={muted}>No overdue tasks.</p>}</div>
+            <div><h3 className="text-xs font-semibold mb-2" style={text}>Today's deadlines ({review?.due_today?.length || 0})</h3>{(review?.due_today || []).map((t:any)=><p key={t.id} className="text-sm mb-1" style={text}>{t.title}<span className="text-xs block" style={muted}>{t.project_name || 'Unassigned'}</span></p>)}{!review?.due_today?.length && <p className="text-xs" style={muted}>No tasks due today.</p>}</div>
+            <div><h3 className="text-xs font-semibold mb-2" style={text}>Suggested focus</h3>{(review?.suggested_focus || []).map((t:any)=><p key={t.id} className="text-sm mb-1" style={text}>{t.title}<span className="text-xs block" style={muted}>{t.project_name || 'Unassigned'} · {t.due_date || 'No deadline'}</span></p>)}{!review?.suggested_focus?.length && <p className="text-xs" style={muted}>Create a concrete next action.</p>}</div>
+          </div>
+          {(review?.blocked_projects || []).length>0 && <div><h3 className="text-xs font-semibold mb-2" style={{color:'#e57373'}}>Blocked projects</h3>{review.blocked_projects.map((p:any)=><p key={p.id} className="text-sm" style={text}>{p.name}: {p.blockers.join(', ') || p.risk || 'Blocker not described'}</p>)}</div>}
+        </section>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[['Projects', summary?.total_projects ?? projects.length], ['Open tasks', summary?.open_tasks ?? tasks.filter(t=>t.status!=='done').length], ['Overdue', summary?.overdue_tasks ?? 0], ['Pending decisions', summary?.pending_decisions ?? 0]].map(([label,value]) =>
