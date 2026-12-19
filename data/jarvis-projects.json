@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "updated_at": "2026-12-19",
-  "source_note": "Starter portfolio based on user-provided goals. Statuses are planning labels, not verified implementation states.",
+  "source_note": "Project status reflects files committed to the feature branch; local execution and tests have not been run in this session.",
   "projects": [
     {
       "id": "jarvis",
@@ -9,11 +9,18 @@
       "purpose": "Personal executive assistant for project tracking, decisions, briefings, and tool orchestration.",
       "status": "active",
       "success_metric": "Project and task state persists; dashboard accurately displays priorities, blockers, and next actions.",
-      "verified_state": "GitHub repository exists; executive-system foundation document added on a feature branch. App-level tracker is not yet implemented or tested.",
-      "next_action": "Inspect the existing OpenJarvis architecture and select the safest integration point for persistent project tracking.",
+      "verified_state": "Executive foundation docs, local JSON-backed Python CLI tracker, quickstart, and unit tests are committed on the feature branch. Tests are authored but not executed in this environment; no runtime integration or deployment.",
+      "next_action": "Run the documented unittest suite in a local checkout, fix any failures, then integrate the tracker with the OpenJarvis runtime after reviewing its architecture.",
       "blockers": [],
       "risk": "Adding a disconnected feature or overbuilding before understanding the existing architecture.",
-      "backlog": ["Persistent project/task storage", "Executive dashboard", "Daily and weekly review flows", "AI-assisted prioritization", "Android and voice integrations"]
+      "backlog": [
+        "Run and verify unit tests locally",
+        "Persistent project/task storage",
+        "Responsive executive dashboard",
+        "Daily and weekly review flows",
+        "AI provider abstraction with privacy/cost controls",
+        "Android, voice, and calendar integrations"
+      ]
     },
     {
       "id": "bat-academy",
@@ -25,7 +32,12 @@
       "next_action": "Define a small first experiment with one audience, a few creative angles, a landing page, and clear tracking.",
       "blockers": [],
       "risk": "Scaling spend or effort before validating conversion.",
-      "backlog": ["Landing page", "Short-form creative testing", "AI-first support with human escalation", "Analytics and attribution"]
+      "backlog": [
+        "Landing page",
+        "Short-form creative testing",
+        "AI-first support with human escalation",
+        "Analytics and attribution"
+      ]
     },
     {
       "id": "opengym-ai",
@@ -37,7 +49,15 @@
       "next_action": "Define the MVP user flows and inspect existing source code before adding features.",
       "blockers": [],
       "risk": "Expanding AI, auth, sync, and platform scope before a reliable core exists.",
-      "backlog": ["Workout logging", "Exercise and history database", "Progress charts", "AI provider abstraction", "Authentication", "Synchronization", "Installable web/mobile experience"]
+      "backlog": [
+        "Workout logging",
+        "Exercise and history database",
+        "Progress charts",
+        "AI provider abstraction",
+        "Authentication",
+        "Synchronization",
+        "Installable web/mobile experience"
+      ]
     },
     {
       "id": "mahoraga",
@@ -49,7 +69,13 @@
       "next_action": "Choose a small weekly scorecard with controllable habits and one progress metric per focus area.",
       "blockers": [],
       "risk": "Over-optimization, too many simultaneous goals, or unsafe extremes.",
-      "backlog": ["Training and recovery tracking", "Study habits", "Marketing and psychology learning", "Financial learning and project milestones", "Weekly reflection"]
+      "backlog": [
+        "Training and recovery tracking",
+        "Study habits",
+        "Marketing and psychology learning",
+        "Financial learning and project milestones",
+        "Weekly reflection"
+      ]
     }
   ]
 }
