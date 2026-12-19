@@ -26,7 +26,14 @@ Edite USER.md e MEMORY.md localmente. O OpenJarvis carrega os arquivos de person
 
 ## Briefing executivo
 
-O arquivo `configs/openjarvis/prompts/personas/executive.md` define a persona de briefing. Para usá-la, configure a opção `persona = "executive"` no bloco `[digest]` do seu `~/.openjarvis/config.toml`.
+O arquivo `configs/openjarvis/prompts/personas/executive.md` define a persona de briefing. O agente procura a persona no checkout do repositório ou em `~/.openjarvis/prompts/personas/`. Para uma instalação local, copie o arquivo para o diretório de configuração antes de usá-lo:
+
+```bash
+mkdir -p ~/.openjarvis/prompts/personas
+cp -n configs/openjarvis/prompts/personas/executive.md ~/.openjarvis/prompts/personas/executive.md
+```
+
+Depois, configure a opção `persona = "executive"` no bloco `[digest]` do seu `~/.openjarvis/config.toml`.
 
 Exemplo de configuração (mescle com o arquivo existente em vez de sobrescrevê-lo):
 
