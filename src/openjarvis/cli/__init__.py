@@ -129,10 +129,13 @@ if not _DATA_BOUNDARY_BOOTSTRAP:
     from openjarvis.cli.self_update_cmd import self_update
     from openjarvis.cli.serve import serve
     from openjarvis.cli.skill_cmd import skill
+    from openjarvis.cli.skill_find_cmd import find_skills
     from openjarvis.cli.telemetry_cmd import telemetry
     from openjarvis.cli.tool_cmd import tool
     from openjarvis.cli.vault_cmd import vault
     from openjarvis.cli.workflow_cmd import workflow
+
+    skill.add_command(find_skills)
 
     cli.add_command(init, "init")
     cli.add_command(ask, "ask")

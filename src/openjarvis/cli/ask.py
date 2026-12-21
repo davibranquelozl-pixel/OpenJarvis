@@ -433,7 +433,10 @@ def _run_agent(
 
             from openjarvis.skills.manager import SkillManager
             from openjarvis.tools._stubs import ToolExecutor
+            from openjarvis.tools.skill_find import SkillFindTool
 
+            if not any(tool.spec.name == "skill_find" for tool in tools):
+                tools.append(SkillFindTool())
             pipeline_executor = ToolExecutor(
                 tools,
                 bus,
@@ -450,6 +453,14 @@ def _run_agent(
             workspace_skills = Path("./skills")
             if workspace_skills.exists():
                 skill_paths.insert(0, workspace_skills)
+            bundled_agent_skills = (
+                Path(__file__).resolve().parents[1]
+                / "skills"
+                / "data"
+                / "agent_skills"
+            )
+            if bundled_agent_skills.exists():
+                skill_paths.append(bundled_agent_skills)
             skill_manager.discover(paths=skill_paths)
             skill_manager.set_tool_executor(pipeline_executor)
 
